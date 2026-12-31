@@ -1,0 +1,26 @@
+alias: Doorbell - Show live video on the Roku
+mode: single
+triggers:
+__TRIGGER__
+conditions:
+  - condition: template
+    value_template: >-
+      __RANG__
+actions:
+  - action: homeassistant.update_entity
+    continue_on_error: true
+    data:
+      entity_id:
+        - __ROKU__
+  - condition: template
+    value_template: >-
+      {{ states('__ROKU__') not in
+           ['playing', 'paused', 'buffering', 'off', 'standby', 'unavailable', 'unknown'] and
+         states('__APP_SENSOR__') in
+           [__HOME_NAME__, 'Roku Dynamic Menu', 'Roku', 'Home', __TITLE__, 'unknown'] }}
+  - action: camera.play_stream
+    target:
+      entity_id: __CAMERA__
+    data:
+      media_player: __ROKU__
+      format: hls

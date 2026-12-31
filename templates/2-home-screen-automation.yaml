@@ -1,0 +1,45 @@
+alias: Roku - Open the dashboard as the home screen
+mode: restart
+triggers:
+  - trigger: state
+    id: woke
+    entity_id: __ROKU__
+    from: idle
+    to: "on"
+  - trigger: state
+    id: left_app
+    entity_id: __APP_SENSOR__
+    to: __HOME_NAME__
+    not_from:
+      - unavailable
+      - unknown
+  - trigger: state
+    id: waited
+    entity_id: __APP_SENSOR__
+    to: __HOME_NAME__
+    for:
+      minutes: 5
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'woke' or
+         trigger.from_state.attributes.get('app_name') == __HOME_NAME__ }}
+  - condition: template
+    value_template: >-
+      {% set shown = state_attr('__SCRIPT__', 'last_triggered') %}
+      {{ shown is none or (now() - shown).total_seconds() > 290 }}
+actions:
+  - action: homeassistant.update_entity
+    data:
+      entity_id:
+        - __ROKU__
+  - condition: template
+    value_template: >-
+      {{ states('__ROKU__') in ['on', 'idle'] and
+         state_attr('__ROKU__', 'app_name') == __HOME_NAME__ }}
+  - action: media_player.play_media
+    target:
+      entity_id: __ROKU__
+    data:
+      media_content_type: app
+      media_content_id: dev

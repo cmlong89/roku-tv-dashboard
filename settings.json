@@ -1,0 +1,64 @@
+{
+  "home_assistant_url": "http://192.168.1.50:8123",
+  "title": "Home Operations",
+
+  "roku": {
+    "media_player": "media_player.example_roku",
+    "home_screen_name": "Roku Dynamic Menu"
+  },
+
+  "camera": {
+    "name": "Doorbell",
+    "camera": "camera.example_doorbell",
+    "picture": "",
+    "ring": "event.example_doorbell"
+  },
+
+  "weather": "weather.forecast_home",
+  "people": ["person.example_one", "person.example_two"],
+  "calendars": ["calendar.example_family"],
+
+  "notes": {
+    "title": "Notes",
+    "entities": ["input_text.example_note"]
+  },
+
+  "quick_actions": [
+    { "name": "All lights on", "action": "light.turn_on", "entities": ["light.example_living_room", "light.example_kitchen"] },
+    { "name": "All lights off", "action": "light.turn_off", "entities": ["light.example_living_room", "light.example_kitchen"] },
+    { "name": "Open shades", "action": "cover.open_cover", "entities": ["cover.example_living_room"] },
+    { "name": "Close shades", "action": "cover.close_cover", "entities": ["cover.example_living_room"] },
+    { "name": "Good night", "action": "script.turn_on", "entities": ["script.example_good_night"] }
+  ],
+
+  "lights": [
+    { "name": "Living room", "entity": "light.example_living_room" },
+    { "name": "Kitchen", "entity": "light.example_kitchen" }
+  ],
+
+  "shades": [
+    { "name": "Living room", "entity": "cover.example_living_room" }
+  ],
+
+  "apps": [
+    { "name": "Plex", "source": "Plex - Free Movies & TV" },
+    { "name": "YouTube", "source": "YouTube" },
+    { "name": "Spotify", "source": "Spotify Music" },
+    { "name": "Tubi", "source": "Tubi - Free Movies & TV" }
+  ],
+
+  "doors": [
+    { "name": "Front door", "entity": "binary_sensor.example_front_door" },
+    { "name": "Back door", "entity": "binary_sensor.example_back_door" }
+  ],
+
+  "now_playing": [
+    { "name": "Living room", "roku": "media_player.example_roku", "players": [] }
+  ],
+
+  "voice": {
+    "enabled": false,
+    "speech_to_text": "stt.home_assistant_cloud",
+    "allow_garage_commands": false
+  }
+}

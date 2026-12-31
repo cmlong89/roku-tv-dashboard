@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="streamUrl" type="string" alwaysNotify="true" onChange="onStreamUrl" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Rectangle width="1920" height="1080" color="0x000000FF" />
+    <Group id="canvas" />
+    <Group id="player" visible="false">
+      <Rectangle width="1920" height="1080" color="0x000000FF" />
+      <Video id="video" width="1920" height="1080" enableUI="false" />
+      <Label id="videoStatus" translation="[80,980]" width="1760" color="0xFFCC99FF" />
+    </Group>
+    <StarField id="stars" />
+    <Timer id="idleTimer" duration="180" />
+  </children>
+</component>

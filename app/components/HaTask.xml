@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="HaTask" extends="Task">
+  <interface>
+    <field id="ids" type="stringarray" />
+    <field id="command" type="assocarray" alwaysNotify="true" />
+    <field id="pollMs" type="integer" value="3000" />
+    <field id="info" type="assocarray" />
+    <field id="doorbellPicture" type="string" />
+    <field id="message" type="string" />
+    <field id="needToken" type="boolean" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/Ha.brs" />
+  <script type="text/brightscript" uri="pkg:/components/HaTask.brs" />
+</component>

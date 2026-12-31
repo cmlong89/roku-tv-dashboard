@@ -1,0 +1,27 @@
+{% macro np(room, r, plex) %}{% set p = namespace(e=none) %}{% for x in plex %}{% if states(x) in ['playing','paused'] and p.e is none %}{% set p.e = x %}{% endif %}{% endfor %}{% if p.e %}{{ room }}: {{ 'paused, ' if states(p.e) == 'paused' else '' }}{% if state_attr(p.e,'media_series_title') %}{{ state_attr(p.e,'media_series_title') }} - {% endif %}{{ state_attr(p.e,'media_title') }}{% elif is_state(r,'playing') %}{{ room }}: {{ state_attr(r,'app_name') }}{% elif states(r) in ['on','idle','standby','paused'] %}{{ room }}: on, nothing playing{% else %}{{ room }}: off{% endif %}{% endmacro %}
+{% set ns = namespace(d=[]) %}{% for e in __IDS__ %}{% set ns.d = ns.d + [states(e)] %}{% endfor %}
+{% set W = 504 %}{% set H = 190 %}{% set m = namespace(p=[], tiles=[], pins=[], z=16) %}
+{% for e in __PEOPLE__ %}{% set la = state_attr(e,'latitude') %}{% set lo = state_attr(e,'longitude') %}{% if la is number and lo is number %}{% set s = sin(la * pi / 180) %}{% set m.p = m.p + [[(state_attr(e,'friendly_name') or e.split('.')[1])[0] | upper, (lo + 180) / 360, 0.5 - log((1 + s) / (1 - s)) / (4 * pi)]] %}{% endif %}{% endfor %}
+{% if m.p %}{% set xs = m.p | map(attribute=1) | list %}{% set ys = m.p | map(attribute=2) | list %}{% set dx = (xs | max) - (xs | min) %}{% set dy = (ys | max) - (ys | min) %}
+{% for q in range(16, 2, -1) %}{% if dx * 256 * 2 ** q <= W - 90 and dy * 256 * 2 ** q <= H - 60 %}{% set m.z = q %}{% break %}{% elif q == 3 %}{% set m.z = 3 %}{% endif %}{% endfor %}
+{% set n = 2 ** m.z %}{% set ox = ((xs | max) + (xs | min)) / 2 * n * 256 - W / 2 %}{% set oy = ((ys | max) + (ys | min)) / 2 * n * 256 - H / 2 %}
+{% for ty in range((oy // 256) | int, ((oy + H) // 256) | int + 1) %}{% for tx in range((ox // 256) | int, ((ox + W) // 256) | int + 1) %}{% if 0 <= ty < n %}{% set m.tiles = m.tiles + [[m.z ~ '/' ~ ty ~ '/' ~ (tx % n), (tx * 256 - ox) | round | int, (ty * 256 - oy) | round | int]] %}{% endif %}{% endfor %}{% endfor %}
+{% for p in m.p %}{% set c = namespace(x=(p[1] * n * 256 - ox) | round | int) %}{% set py = (p[2] * n * 256 - oy) | round | int %}{% for u in m.pins %}{% if (u[1] - c.x) | abs < 36 and (u[2] - py) | abs < 36 %}{% set c.x = u[1] + 40 %}{% endif %}{% endfor %}{% set m.pins = m.pins + [[p[0], c.x, py]] %}{% endfor %}{% endif %}
+{% set cal = namespace(ids=[]) %}{% for c in __CALENDARS__ %}{% if states(c) not in ['unavailable','unknown'] %}{% set cal.ids = cal.ids + [c] %}{% endif %}{% endfor %}
+{% set ppl = namespace(l=[]) %}{% for e in __PEOPLE__ %}{% set ppl.l = ppl.l + [((state_attr(e,'friendly_name') or e.split('.')[1]).split(' ')[0] ~ ': ' ~ (states(e) | replace('not_home','away'))) | upper] %}{% endfor %}
+{% set play = namespace(l=[]) %}{% for p in __PLAYING__ %}{% set play.l = play.l + [np(p[0], p[1], p[2]) | trim] %}{% endfor %}
+{% set ev = namespace(l=[], out={}) %}{% for e in events | default([]) %}{% set whole = 'T' not in e[0] %}{% set st = (e[0] ~ ('T00:00:00' if whole else '')) | as_datetime | as_local %}{% set en = (e[1] ~ ('T00:00:00' if whole else '')) | as_datetime | as_local %}
+{% if en > now() %}{% set d = (st.date() - now().date()).days %}{% set day = 'TODAY' if d <= 0 else 'TOMORROW' if d == 1 else (st.strftime('%a') if d < 7 else st.strftime('%b %d')) | upper %}{% set at = '' if whole else ' NOW' if st <= now() else ' ' ~ st.strftime('%H:%M') %}{% set row = [st.timestamp(), day ~ at, e[2] or 'Busy'] %}{% if row not in ev.l %}{% set ev.l = ev.l + [row] %}{% endif %}{% endif %}{% endfor %}
+{% set rows = (ev.l | sort)[:4] %}{% for i in range(4) %}{% set ev.out = dict(ev.out, **{'ev' ~ i ~ 'when': rows[i][1] if i < rows | length else '', 'ev' ~ i ~ 'what': rows[i][2] if i < rows | length else (events_note | default('') if i == 0 else '')}) %}{% endfor %}
+{{ dict(ev.out, **{
+ 'calendars': cal.ids,
+ 'map': {'tiles': m.tiles, 'pins': m.pins},
+ 'people': ppl.l | join(' · '),
+ 'v': ns.d,
+ 'picture': states('__PICTURE__') if '__PICTURE__'.startswith('image.') else now().strftime('%H:%M'),
+ 'header': __TITLE__ ~ ' · STARDATE ' ~ now().strftime('%Y%m%d'),
+ 'time': now().strftime('%H:%M'),
+ 'weather': ((states('__WEATHER__') | replace('partlycloudy','partly cloudy') | replace('-',' ') | upper) ~ ' ' ~ (state_attr('__WEATHER__','temperature') | round(0) | int) ~ (state_attr('__WEATHER__','temperature_unit') or '°')) if state_attr('__WEATHER__','temperature') is number else '',
+ 'uniform': __NOTES__ | map('states') | reject('in', ['unknown','unavailable']) | join(' ') | trim,
+ 'playing': play.l
+}) | tojson }}

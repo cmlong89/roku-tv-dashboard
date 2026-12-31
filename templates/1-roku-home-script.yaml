@@ -1,0 +1,8 @@
+alias: __SCRIPT_ALIAS__
+mode: restart
+sequence:
+  - action: remote.send_command
+    target:
+      entity_id: __REMOTE__
+    data:
+      command: home
